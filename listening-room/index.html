@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c3034">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Listening Room">
+<title>The Listening Room · The Yard</title>
+<meta name="description" content="The Listening Room — a personal audiobook shelf and recommendation room inside The Yard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --navy:#103846;
+  --navy-2:#174958;
+  --navy-3:#0b2b36;
+  --bg:#f4f5f2;
+  --surface:#ffffff;
+  --surface-2:#eef2f1;
+  --ink:#18313a;
+  --muted:#6b7980;
+  --line:#dce3e1;
+  --yellow:#ffd91a;
+  --yellow-soft:#fff7bf;
+  --teal:#58b5a8;
+  --teal-soft:#dff2ee;
+  --blue:#75a7d4;
+  --blue-soft:#e3eef8;
+  --gold:#d5a34f;
+  --gold-soft:#f7ecd5;
+  --danger:#b85f57;
+  --shadow:0 14px 34px rgba(16,56,70,.08);
+  --shadow-lg:0 24px 56px rgba(16,56,70,.14);
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--ink);
+  background:var(--bg);
+  font:15px/1.58 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{
+  outline:3px solid rgba(255,217,26,.75);outline-offset:3px
+}
+.wrap{width:min(1180px,calc(100% - 36px));margin:0 auto}
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(16,56,70,.96);
+  border-bottom:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(15px)
+}
+.topbar .wrap{height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none}
+.brandmark{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  color:var(--navy);background:var(--yellow);font-size:18px;font-weight:800
+}
+.brandcopy small{
+  display:block;color:#a8c2c9;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:9px
+}
+.brandcopy strong{font:800 17px/1.2 "Manrope",sans-serif;letter-spacing:-.02em}
+.yardlink{
+  display:inline-flex;align-items:center;text-decoration:none;color:#dce8eb;
+  font-size:12px;font-weight:700;padding:9px 12px;border:1px solid rgba(255,255,255,.18);border-radius:10px
+}
+.yardlink:hover{background:rgba(255,255,255,.08)}
+main{padding:34px 0 108px}
+.view{display:none}.view.active{display:block}
+.eyebrow{text-transform:uppercase;letter-spacing:.11em;color:#53717b;font-weight:800;font-size:10px}
+h1,h2,h3{font-family:"Manrope",system-ui,sans-serif;letter-spacing:-.035em}
+h1{font-size:clamp(38px,5vw,66px);line-height:1.02;margin:11px 0 15px}
+h2{font-size:clamp(27px,3.4vw,40px);line-height:1.12;margin:0}
+h3{font-size:19px;line-height:1.3;margin:0}
+p{margin-top:.45em}
+.lede{font-size:clamp(16px,1.8vw,19px);color:#d7e2e5;max-width:730px}
+.hero{
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(330px,.75fr);
+  gap:18px;align-items:stretch
+}
+.hero-panel{
+  position:relative;overflow:hidden;padding:clamp(28px,5vw,52px);
+  border-radius:26px;background:linear-gradient(135deg,var(--navy),#174a59);
+  color:white;box-shadow:var(--shadow-lg)
+}
+.hero-panel:after{
+  content:"";position:absolute;width:280px;height:280px;border-radius:50%;
+  right:-125px;top:-165px;border:42px solid rgba(255,217,26,.08)
+}
+.hero-panel .eyebrow{color:var(--yellow)}
+.hero-dna{
+  background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:18px 18px 14px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:100%
+}
+.dna-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:5px}
+.dna-head h3{font-size:17px}
+.dna-link{
+  border:0;background:transparent;color:#456773;font-weight:800;font-size:11px;padding:3px 0
+}
+.dna-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.dna-svg{width:100%;height:auto;display:block;margin-top:auto}
+.dna-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:3px;font-size:10px;color:#647279;font-weight:700}
+.dna-legend span{display:flex;gap:5px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%}.dot.people{background:var(--gold)}.dot.systems{background:var(--teal)}.dot.external{background:var(--blue)}
+.section{margin-top:28px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:13px}
+.section-head p{color:var(--muted);margin:5px 0 0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:21px;box-shadow:0 6px 20px rgba(16,56,70,.035)}
+.paper{background:var(--surface)}
+.grid2{display:grid;grid-template-columns:1.18fr .82fr;gap:16px}
+.label{
+  font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:#516f79;display:block;margin-bottom:9px
+}
+.moods{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.mood{
+  border:1px solid var(--line);background:#fafbf9;color:var(--ink);border-radius:15px;
+  padding:14px;text-align:left;min-height:92px;transition:.16s ease
+}
+.mood:hover{border-color:#aac2c6;box-shadow:0 6px 16px rgba(16,56,70,.06)}
+.mood.on{border-color:var(--navy);background:#edf3f4;box-shadow:inset 0 0 0 1px var(--navy)}
+.mood span{display:block;font-size:21px;margin-bottom:8px}
+.mood b{display:block;font-size:13px}.mood small{color:var(--muted);font-size:11px;line-height:1.4}
+.segment{display:flex;gap:7px;flex-wrap:wrap}
+.seg{
+  border:1px solid var(--line)!important;background:#fafbf9!important;color:var(--ink)!important;
+  padding:9px 13px;border-radius:10px
+}
+.seg.on{background:var(--yellow)!important;border-color:var(--yellow)!important;color:#24343a!important;font-weight:800}
+textarea,input,select{
+  width:100%;border:1px solid #ccd6d4;border-radius:11px;background:white;color:var(--ink);
+  padding:11px 12px;outline:none
+}
+textarea{min-height:96px;resize:vertical}
+textarea:focus,input:focus,select:focus{border-color:#6d9eaa;box-shadow:0 0 0 3px rgba(88,181,168,.12)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{
+  border:0;border-radius:10px;padding:11px 15px;font-weight:800;display:inline-flex;
+  align-items:center;justify-content:center;gap:7px;text-decoration:none
+}
+.btn.primary,.btn.ink{background:var(--navy);color:white}
+.btn.primary:hover,.btn.ink:hover{background:var(--navy-2)}
+.btn.secondary{background:#e9efef;color:var(--navy);border:1px solid #d6e0df}
+.btn.ghost{background:white;color:var(--navy);border:1px solid #cad6d5}
+.btn.small{padding:8px 11px;font-size:12px}
+.room-return{
+  border:0;background:transparent;color:#58737c;font-weight:800;font-size:12px;padding:0 0 10px;
+  display:inline-flex;align-items:center;gap:5px
+}
+.room-return:hover{color:var(--navy)}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.bookcard{
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;
+  padding:19px;min-height:100%;display:flex;flex-direction:column;box-shadow:var(--shadow)
+}
+.bookcard.best{border-color:#e5c400;box-shadow:0 0 0 2px var(--yellow),var(--shadow)}
+.booktop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.fit{
+  min-width:55px;height:55px;border-radius:14px;display:grid;place-items:center;
+  background:#edf2f3;font-weight:800;color:var(--navy)
+}
+.fit small{display:block;font-size:8px;text-transform:uppercase;letter-spacing:.08em}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.badge{display:inline-flex;align-items:center;padding:4px 7px;border-radius:7px;background:#eef2f1;color:#5e6c71;font-size:10px;font-weight:800}
+.badge.fresh{background:var(--yellow-soft);color:#6b5a00}
+.bookcard h3{font-size:19px;line-height:1.25;margin:4px 0}
+.author{color:#6e7b80;font-size:13px}
+.why{color:#46575d;margin:12px 0 0;flex:1}
+.reasonlist{display:flex;gap:5px;flex-wrap:wrap;margin-top:11px}
+.reason{font-size:10px;background:#f0f3f2;border-radius:6px;padding:4px 7px;color:#5f6e73}
+.bookactions{display:flex;gap:6px;flex-wrap:wrap;margin-top:15px}
+.bookactions .btn{border-radius:8px;padding:7px 9px;font-size:11px}
+.empty{padding:28px;border:1px dashed #c9d3d2;border-radius:16px;color:#77868b;text-align:center;background:white}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{padding:17px;border-radius:15px;background:var(--surface);border:1px solid var(--line)}
+.stat strong{display:block;font:800 28px/1.1 "Manrope",sans-serif;color:var(--navy)}
+.stat span{font-size:11px;color:var(--muted)}
+.toolbar{display:grid;grid-template-columns:1fr 170px 180px auto;gap:8px;margin:13px 0}
+.library-list{display:grid;gap:8px}
+.librow{
+  display:grid;grid-template-columns:minmax(0,1.5fr) 150px 110px 110px 95px;gap:11px;align-items:center;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:13px;padding:13px 15px
+}
+.libtitle b{display:block}.libtitle small{color:#778489}
+.pill{font-size:11px;border-radius:7px;padding:4px 7px;background:#edf1f0;display:inline-block;text-align:center}
+.scorepill{font-weight:800;background:var(--teal-soft);color:#315f58}
+.scorepill.impact{background:var(--blue-soft);color:#476b8c}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.theme-card{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:15px;padding:16px}
+.theme-line{height:6px;background:#edf1f0;border-radius:99px;overflow:hidden;margin-top:9px}
+.theme-line i{display:block;height:100%;background:var(--navy);border-radius:99px}
+.theme-meta{display:flex;justify-content:space-between;color:#758187;font-size:10px;margin-top:6px;gap:8px}
+.taste-copy{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.taste-copy ul{margin:10px 0 0 18px;padding:0}.taste-copy li{margin:8px 0}
+.highlights{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.mini-list{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:15px;padding:17px}
+.mini-list ol{padding-left:20px}.mini-list li{margin:9px 0}
+.local-form{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr 1fr 1.4fr;gap:8px;align-items:end}
+.formfield label{font-size:10px;font-weight:800;color:#6d7b80;display:block;margin:0 0 5px;text-transform:uppercase;letter-spacing:.05em}
+.notice{font-size:11px;color:#667479;background:#eef2f1;border-radius:10px;padding:9px 11px;margin-top:11px}
+.footer-note{color:#829096;font-size:11px;margin-top:26px;text-align:center}
+.bottomnav{
+  position:fixed;z-index:50;bottom:0;left:0;right:0;background:rgba(16,56,70,.98);
+  border-top:1px solid rgba(255,255,255,.12);padding-bottom:max(5px,env(safe-area-inset-bottom))
+}
+.bottomnav .inner{width:min(620px,100%);margin:auto;display:flex;justify-content:space-around}
+.navbtn{flex:1;border:0;background:transparent;color:#a9bdc2;padding:9px 4px 7px;font-size:10px;font-weight:800}
+.navbtn span{font-size:17px;display:block;margin-bottom:1px}.navbtn.on{color:var(--yellow)}
+.toast{
+  position:fixed;left:50%;bottom:82px;transform:translateX(-50%) translateY(15px);
+  background:var(--navy);color:white;padding:10px 15px;border-radius:10px;opacity:0;pointer-events:none;
+  transition:.2s;z-index:100;box-shadow:var(--shadow-lg);font-size:12px
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+.install{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.aboutcopy p{color:#d4e0e3}.aboutcopy .panel{color:var(--ink)}.aboutcopy .panel p{color:var(--muted)}
+.taste-chart-panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.taste-chart-wrap{max-width:780px;margin:auto}
+@media(max-width:900px){
+  main{padding-top:25px}.hero{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}
+  .moods{grid-template-columns:1fr 1fr}.results{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}.theme-grid{grid-template-columns:1fr 1fr}
+  .toolbar{grid-template-columns:1fr 1fr}.toolbar .search{grid-column:1/-1}
+  .librow{grid-template-columns:minmax(0,1fr) 85px 85px}.librow .libtheme,.librow .libstatus{display:none}
+  .local-form{grid-template-columns:1fr 1fr}.local-form .wide{grid-column:1/-1}
+  .taste-copy,.highlights,.install{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .wrap{width:min(100% - 22px,1180px)}.topbar .wrap{height:60px}
+  .brandcopy strong{font-size:15px}.yardlink{font-size:0;padding:8px 10px}.yardlink:after{content:"Yard";font-size:11px}
+  h1{font-size:40px}.hero-panel{padding:25px 20px;border-radius:21px}.hero-dna{border-radius:20px;padding:15px}
+  .moods{grid-template-columns:1fr}.panel{padding:16px}.theme-grid{grid-template-columns:1fr}
+  .toolbar{grid-template-columns:1fr}.toolbar .search{grid-column:auto}
+  .librow{grid-template-columns:1fr auto auto;padding:11px}.local-form{grid-template-columns:1fr}.local-form .wide{grid-column:auto}
+  .section-head{align-items:start}.section-head .actions{margin-top:0}
+  .dna-svg{max-height:210px}
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#" data-go="tonight">
+      <span class="brandmark">🎧</span>
+      <span class="brandcopy"><small>A room in The Yard</small><strong>The Listening Room</strong></span>
+    </a>
+    <a class="yardlink" href="../index.html" aria-label="Back to The Yard">← Back to The Yard</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="view active" id="view-tonight">
+    <div class="hero">
+      <div class="hero-panel">
+        <div class="eyebrow">Tonight's match</div>
+        <h1>What do you want to hear tonight?</h1>
+        <p class="lede">Your listening history knows the difference between a book you enjoy and one that actually changes how you think. Pick the kind of night you're having and let both scores do their job.</p>
+      </div>
+      <aside class="hero-dna">
+        <div class="dna-head">
+          <div><div class="eyebrow">Your listening DNA</div><h3>Enjoyment vs. impact</h3></div>
+          <button class="dna-link" data-go="taste">Open DNA →</button>
+        </div>
+        <div id="heroDNA"></div>
+        <div class="dna-meta"><b id="heroCount">137</b> listens · <b id="heroRated">130</b> rated · 9 themes</div>
+        <div class="dna-legend"><span><i class="dot people"></i>People</span><span><i class="dot systems"></i>Systems</span><span><i class="dot external"></i>External</span></div>
+      </aside>
+    </div>
+
+    <div class="section grid2">
+      <div class="panel">
+        <span class="label">1 · What sounds right?</span>
+        <div class="moods" id="moods">
+          <button class="mood on" data-mood="page"><span>🔥</span><b>Can't-stop listening</b><small>Story first. Momentum matters.</small></button>
+          <button class="mood" data-mood="leader"><span>🧭</span><b>Make me a better leader</b><small>Useful without feeling like homework.</small></button>
+          <button class="mood" data-mood="history"><span>⚔️</span><b>History, war & survival</b><small>Real stakes and strong narrative.</small></button>
+          <button class="mood" data-mood="think"><span>💡</span><b>Help me think</b><small>Something with real personal impact.</small></button>
+          <button class="mood" data-mood="faith"><span>🕯️</span><b>Faith & perspective</b><small>Meaning, reflection, a different lens.</small></button>
+          <button class="mood" data-mood="wild"><span>🎲</span><b>Surprise me</b><small>Still Ron-shaped. Just less predictable.</small></button>
+        </div>
+      </div>
+      <div class="panel paper">
+        <span class="label" style="color:#7c6a57">2 · How much attention do you have?</span>
+        <div class="segment" id="attention">
+          <button class="seg" data-attn="easy" style="color:#20302e;border-color:#cfc6b7">Easy listen</button>
+          <button class="seg on" data-attn="normal">Normal</button>
+          <button class="seg" data-attn="focus" style="color:#20302e;border-color:#cfc6b7">I'm ready to focus</button>
+        </div>
+        <div style="height:18px"></div>
+        <span class="label" style="color:#7c6a57">3 · Anything specific on your mind?</span>
+        <textarea id="context" placeholder="Example: I'm dealing with organizational change and want something story-driven…"></textarea>
+        <div class="actions">
+          <button class="btn ink" id="findBtn">Find my next listen →</button>
+          <button class="btn ghost" id="surpriseBtn">One wild card</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="recommendationSection">
+      <button class="room-return" data-room-top>← Listening Room</button>
+      <div class="section-head">
+        <div><div class="eyebrow">Your shortlist</div><h2 id="resultTitle">Three worth your time</h2><p id="resultSub">Built from your ratings, themes and what you want right now.</p></div>
+        <div class="actions"><button class="btn secondary small" id="copyChatBtn">Copy for ChatGPT</button></div>
+      </div>
+      <div class="results" id="results"></div>
+    </div>
+
+    <div class="section" id="savedPreview"></div>
+  </section>
+
+  <section class="view" id="view-library">
+    <button class="room-return" data-go="tonight">← Listening Room</button>
+    <div class="section-head">
+      <div><div class="eyebrow">Your listening history</div><h2>Library</h2><p>Embedded from your December 2026 master list, plus anything you log on this device.</p></div>
+      <div class="actions"><button class="btn secondary small" id="exportBtn">Export phone updates</button></div>
+    </div>
+    <div class="stats" id="libraryStats"></div>
+
+    <div class="section panel paper">
+      <div class="section-head"><div><h3>Log a listen</h3><p style="color:#7b7c74">Fast enough to do from the driveway.</p></div></div>
+      <div class="local-form">
+        <div class="formfield wide"><label>Title</label><input id="newTitle" placeholder="Book title"></div>
+        <div class="formfield"><label>Author</label><input id="newAuthor" placeholder="Author"></div>
+        <div class="formfield"><label>Status</label><select id="newStatus"><option value="finished">Finished</option><option value="listening">In progress</option><option value="saved">Want to try</option></select></div>
+        <div class="formfield"><label>Enjoyment</label><select id="newEnjoy"><option value="">—</option><option>5</option><option>4.75</option><option>4.5</option><option>4.25</option><option>4</option><option>3.75</option><option>3.5</option><option>3.25</option><option>3</option><option>2.5</option><option>2</option><option>1</option></select></div>
+        <div class="formfield"><label>Impact</label><select id="newImpact"><option value="">—</option><option>5</option><option>4.75</option><option>4.5</option><option>4.25</option><option>4</option><option>3.75</option><option>3.5</option><option>3.25</option><option>3</option><option>2.5</option><option>2</option><option>1</option></select></div>
+        <div class="formfield"><label>Theme</label><select id="newCode"><option value="Other">Other</option><option value="P1">Leadership & Influence</option><option value="P2">Coaching & Teams</option><option value="P3">Culture & Management</option><option value="S1">Ops Execution</option><option value="S2">Lean & Flow</option><option value="S3">Agile & Delivery</option><option value="E1">Geopolitics & Conflict</option><option value="E2">Markets & Economy</option><option value="E3">History & Governance</option></select></div>
+      </div>
+      <div class="actions"><button class="btn ink small" id="addListenBtn">Save on this phone</button></div>
+      <div class="notice">Phone entries are stored in this browser. Use <b>Export phone updates</b> when you want to merge them back into your master workbook.</div>
+    </div>
+
+    <div class="toolbar">
+      <input class="search" id="libSearch" placeholder="Search title or author">
+      <select id="libTheme"><option value="">All themes</option><option>P1</option><option>P2</option><option>P3</option><option>S1</option><option>S2</option><option>S3</option><option>E1</option><option>E2</option><option>E3</option><option>Other</option></select>
+      <select id="libSort"><option value="recent">Master-list order</option><option value="enjoy">Highest enjoyment</option><option value="impact">Highest impact</option><option value="title">Title A–Z</option></select>
+      <button class="btn secondary small" id="clearLib">Reset</button>
+    </div>
+    <div class="library-list" id="libraryList"></div>
+  </section>
+
+  <section class="view" id="view-taste">
+    <button class="room-return" data-go="tonight">← Listening Room</button>
+    <div class="section-head"><div><div class="eyebrow">Your listening DNA</div><h2>Taste, not just topics</h2><p>The pattern behind what holds your attention and what earns a place in your head afterward.</p></div></div>
+    <div class="stats" id="tasteStats"></div>
+
+    <div class="section taste-chart-panel">
+      <div class="section-head"><div><div class="eyebrow">Full map</div><h3>Enjoyment vs. impact</h3><p>Bubble size = number of titles in the theme.</p></div></div>
+      <div class="taste-chart-wrap" id="fullDNA"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><div><h3>Your nine subject lanes</h3><p>Bubble-chart logic translated into something useful on a phone.</p></div></div>
+      <div class="theme-grid" id="themeGrid"></div>
+    </div>
+
+    <div class="section taste-copy">
+      <div class="panel">
+        <div class="eyebrow">What pulls you in</div>
+        <h3 style="margin-top:7px">The repeatable pattern</h3>
+        <ul>
+          <li><b>Story beats lecture.</b> Real people, real stakes and a narrative spine consistently hold your attention.</li>
+          <li><b>Leadership lands best through people.</b> Fables, biographies and lived examples beat abstract frameworks.</li>
+          <li><b>History works when it moves.</b> War, survival, high-stakes decisions and American history are reliable enjoyment lanes.</li>
+          <li><b>Enjoyment and impact are different jobs.</b> The room uses both instead of pretending one rating can capture everything.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="eyebrow">What makes you drift</div>
+        <h3 style="margin-top:7px">Use with caution</h3>
+        <ul>
+          <li>Concept-heavy books that stay abstract for long stretches.</li>
+          <li>Material that feels below your operating experience even when the underlying idea is sound.</li>
+          <li>Slow, academic delivery without a story or human tension carrying it.</li>
+          <li>Recommendation lists that are too long to be useful. This room defaults to three.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section highlights" id="highlightLists"></div>
+  </section>
+
+  <section class="view" id="view-about">
+    <button class="room-return" data-go="tonight">← Listening Room</button>
+    <div class="hero-panel aboutcopy">
+      <div class="eyebrow">About this room</div>
+      <h2 style="margin-top:10px">A listening shelf that remembers why.</h2>
+      <p>The Listening Room is intentionally local-first. Your embedded history comes from <b>Ron_Audiobook_Analytics_Dec2026.xlsx</b>. New phone entries, saved recommendations and “not tonight” reactions stay in this browser unless you export them.</p>
+      <p>Recommendations use a transparent rules-based fit model: your separate Enjoyment and Impact history, your nine subject themes, the kind of night you choose, attention level, keywords in your note, plus your local reactions. No API key is embedded in the page.</p>
+      <div class="install section">
+        <div class="panel"><h3>Put it on your iPhone</h3><p>Open this page in Safari → Share → <b>Add to Home Screen</b>. Keep opening it from that icon so your local updates stay with the same browser storage.</p></div>
+        <div class="panel"><h3>Ask ChatGPT when you want depth</h3><p>Each shortlist has a <b>Copy for ChatGPT</b> button. It builds a compact prompt with your current mood and candidates so you can get a deeper comparison without exposing an API key.</p></div>
+      </div>
+      <div class="actions"><button class="btn primary" data-go="tonight">Back to tonight's match</button></div>
+    </div>
+    <div class="footer-note">The Listening Room · The Yard · v1.0 · December 2026</div>
+  </section>
+</main>
+
+<nav class="bottomnav">
+  <div class="inner">
+    <button class="navbtn on" data-go="tonight"><span>🔥</span>Tonight</button>
+    <button class="navbtn" data-go="library"><span>📚</span>Library</button>
+    <button class="navbtn" data-go="taste"><span>🧬</span>Taste DNA</button>
+    <button class="navbtn" data-go="about"><span>🌙</span>About</button>
+  </div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const HISTORY = [{"title":"The 6 Types of Working Genius: A Better Way to Understand Your Gifts, Your Frustrations, and Your Team","author":"Patrick M. Lencioni","enjoyment":5,"impact":5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"P2"},{"title":"The ONE Thing: The Surprisingly Simple Truth Behind Extraordinary Results","author":"Gary Keller","enjoyment":5,"impact":5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"None"},{"title":"Undisputed Truth","author":"Mike Tyson","enjoyment":5,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"The End of the World Is Just the Beginning: Mapping the Collapse of Globalization","author":"Peter Zeihan","enjoyment":5,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E2","subject":"Markets & Economy","family":"External","legacyMatches":"E3"},{"title":"Scary Smart: The Future of Artificial Intelligence and How You Can Save Our World","author":"Mo Gawdat","enjoyment":5,"impact":5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E2","subject":"Markets & Economy","family":"External","legacyMatches":"E3"},{"title":"Team of Rivals: The Political Genius of Abraham Lincoln","author":"Doris Kearns Goodwin","enjoyment":5,"impact":5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"P2; E3"},{"title":"The President and the Freedom Fighter: Abraham Lincoln, Frederick Douglass, and Their Battle to Save America's Soul","author":"Brian Kilmeade","enjoyment":5,"impact":5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"E3"},{"title":"Greenlights","author":"Matthew McConaughey","enjoyment":5,"impact":5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"None"},{"title":"Quiet Leadership: Six Steps to Transforming Performance at Work","author":"David Rock","enjoyment":5,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"P1"},{"title":"Darkest Hour: How Churchill Brought England Back from the Brink","author":"Anthony McCarten","enjoyment":5,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E1","subject":"Geopolitics & Conflict","family":"External","legacyMatches":"None"},{"title":"The Only Plane in the Sky: An Oral History of September 11, 2001","author":"Garrett M. Graff","enjoyment":5,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E1","subject":"Geopolitics & Conflict","family":"External","legacyMatches":"E3"},{"title":"Multipliers, Revised and Updated: How the Best Leaders Make Everyone Smarter","author":"Liz Wiseman","enjoyment":5,"impact":5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"P1"},{"title":"Make Your Bed: Little Things That Can Change Your Life...And Maybe the World","author":"William H. McRaven","enjoyment":5,"impact":5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"E3"},{"title":"Educated: A Memoir","author":"Tara Westover","enjoyment":5,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"How to Change Your Mind: What the New Science of Psychedelics Teaches Us About Consciousness, Dying, Addiction, Depression, and Transcendence","author":"Michael Pollan","enjoyment":5,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"Trump: The Art of the Deal","author":"Donald J. Trump","enjoyment":5,"impact":5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"None"},{"title":"Trillion Dollar Coach: The Leadership Playbook of Silicon Valley's Bill Campbell","author":"Eric Schmidt","enjoyment":5,"impact":5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"P1; P2"},{"title":"The Greatest Beer Run Ever: A Memoir of Friendship, Loyalty, and War","author":"John \"Chick\" Donohue","enjoyment":4.75,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E1","subject":"Geopolitics & Conflict","family":"External","legacyMatches":"E1"},{"title":"January 6: How Democrats Used the Capitol Protest to Launch a War on Terror Against the Political Right","author":"Julie Kelly","enjoyment":4.75,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"E1; E3"},{"title":"A History of the World in 6 Glasses","author":"Tom Standage","enjoyment":4.75,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"E3"},{"title":"Party Like a Rockstar: The Crazy, Coincidental, Hard-Luck, and Harmonious Life of a Songwriter","author":"J.T. Harding","enjoyment":4.75,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"Four Thousand Weeks: Time Management for Mortals","author":"Oliver Burkeman","enjoyment":4.75,"impact":5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"P3"},{"title":"Founding Brothers: The Revolutionary Generation (Pulitzer Prize Winner)","author":"Joseph J. Ellis","enjoyment":4.75,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"None"},{"title":"Blackout: How Black America Can Make Its Second Escape from the Democrat Plantation","author":"Candace Owens","enjoyment":4.75,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"E3"},{"title":"Follow the Money: The Shocking Deep State Connections of the Anti-Trump Cabal","author":"Dan Bongino","enjoyment":4.75,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"None"},{"title":"Why We Sleep: Unlocking the Power of Sleep and Dreams","author":"Matthew Walker PhD PhD","enjoyment":4.75,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"Caffeine: How Caffeine Created the Modern World","author":"Michael Pollan","enjoyment":4.75,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E2","subject":"Markets & Economy","family":"External","legacyMatches":"E3"},{"title":"Principles: Life and Work","author":"Ray Dalio","enjoyment":4.75,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"None"},{"title":"The Phoenix Project: A Novel about IT, DevOps, and Helping Your Business Win 5th Anniversary Edition","author":"Gene Kim","enjoyment":4.75,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S3","subject":"Agile & Delivery","family":"Systems","legacyMatches":"S3"},{"title":"Competing Against Luck: The Story of Innovation and Customer Choice","author":"Clayton M. Christensen","enjoyment":4.5,"impact":5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S3","subject":"Agile & Delivery","family":"Systems","legacyMatches":"S3"},{"title":"Under Siege: My Family's Fight to Save Our Nation","author":"Eric Trump","enjoyment":4.5,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"E3"},{"title":"The Accidental Superpower: Ten Years On","author":"Peter Zeihan","enjoyment":4.5,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E2","subject":"Markets & Economy","family":"External","legacyMatches":"E3"},{"title":"James: A Novel","author":"Percival Everett","enjoyment":4.5,"impact":5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"World War II at Sea: A Global History","author":"Craig L. Symonds","enjoyment":4.5,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E1","subject":"Geopolitics & Conflict","family":"External","legacyMatches":"E1; E3"},{"title":"The Second World Wars: How the First Global Conflict Was Fought and Won","author":"Bob Souer","enjoyment":4.5,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E1","subject":"Geopolitics & Conflict","family":"External","legacyMatches":"E1; E3"},{"title":"Your Brain at Work, Revised and Updated: Strategies for Overcoming Distraction, Regaining Focus, and Working Smarter All Day Long","author":"David Rock","enjoyment":4.5,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"None"},{"title":"The Corruption Chronicles: Obama's Big Secrecy, Big Corruption, and Big Government","author":"Tom Fitton","enjoyment":4.5,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"E3"},{"title":"Ship of Fools: How a Selfish Ruling Class Is Bringing America to the Brink of Revolution","author":"Tucker Carlson","enjoyment":4.5,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"E3"},{"title":"The Great Game of Business, Expanded and Updated: The Only Sensible Way to Run a Company","author":"Jack Stack","enjoyment":4.5,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"None"},{"title":"The Undoing Project: A Friendship that Changed Our Minds","author":"Michael Lewis","enjoyment":4.5,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"S3"},{"title":"The Coaching Habit: Say Less, Ask More & Change the Way You Lead Forever","author":"Michael Bungay Stanier","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"P2"},{"title":"The Essential Drucker: In One Volume the Best of Sixty Years of Peter Drucker's Essential Writings on Management","author":"Peter F. Drucker","enjoyment":4.25,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"P3"},{"title":"The End of Alzheimer's Program: The First Protocol to Enhance Cognition and Reverse Decline at Any Age","author":"Dale Bredesen","enjoyment":4.25,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"Fear and Loathing in Las Vegas","author":"Hunter S. Thompson","enjoyment":4.25,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"The Hypomanic Edge: The Link Between (A Little) Craziness and (A Lot of) Success in America","author":"John D. Gartner","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"E3"},{"title":"Growth IQ: Get Smarter About the Choices that Will Make or Break Your Business","author":"Tiffani Bova","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"None"},{"title":"A First-Rate Madness: Uncovering the Links Between Leadership and Mental Illness","author":"Nassir Ghaemi","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"P1"},{"title":"Never Finished: Unshackle Your Mind and Win the War Within","author":"David Goggins","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"E1"},{"title":"The Coddling of the American Mind: How Good Intentions and Bad Ideas Are Setting Up a Generation for Failure","author":"Greg Lukianoff","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"E3"},{"title":"The Puppeteers: The People Who Control the People Who Control America","author":"Jason Chaffetz","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"P3; E3"},{"title":"Taking Back Trump's America: Why We Lost the White House and How We'll Win It Back","author":"Peter Navarro","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"E3"},{"title":"The Tyranny of Big Tech","author":"Josh Hawley","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E2","subject":"Markets & Economy","family":"External","legacyMatches":"None"},{"title":"Letters from an Astrophysicist","author":"Neil deGrasse Tyson","enjoyment":4.25,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"The 5 Languages of Appreciation in the Workplace: Empowering Organizations by Encouraging People","author":"Gary Chapman","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"P3"},{"title":"Fix This Next: Make the Vital Change That Will Level Up Your Business","author":"Mike Michalowicz","enjoyment":4.25,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"None"},{"title":"A Place of My Own: The Architecture of Daydreams","author":"Michael Pollan","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"The Seven Principles for Making Marriage Work: A Practical Guide from the Country’s Foremost Relationship Expert, Revised and Updated","author":"John M. Gottman PhD","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"None"},{"title":"Unfreedom of the Press","author":"Mark R. Levin","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"None"},{"title":"Profiles in Corruption: Abuse of Power by America’s Progressive Elite","author":"Peter Schweizer","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"E3"},{"title":"The Art of Thinking Clearly","author":"Rolf Dobelli","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"None"},{"title":"The Art of War","author":"Aidan Gillen","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"E1"},{"title":"Never Split the Difference: Negotiating as if Your Life Depended on It","author":"Chris Voss","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"P1"},{"title":"Negotiating at Work: Turn Small Wins into Big Gains","author":"Deborah M. Kolb","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"P1"},{"title":"Think Again: The Power of Knowing What You Don't Know","author":"Adam Grant","enjoyment":4.25,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"None"},{"title":"Extreme Ownership: How U.S. Navy SEALs Lead and Win","author":"Jocko Willink","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"None"},{"title":"The Effective Executive: The Definitive Guide to Getting the Right Things Done","author":"Peter F. Drucker","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"None"},{"title":"Adventures of Huckleberry Finn: A Signature Performance by Elijah Wood","author":"Mark Twain","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"Blue Ocean Strategy, Expanded Edition: How to Create Uncontested Market Space and Make the Competition Irrelevant","author":"Roger Wayne","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"S1"},{"title":"The Rational Optimist: How Prosperity Evolves","author":"Matt Ridley","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E2","subject":"Markets & Economy","family":"External","legacyMatches":"None"},{"title":"The New Economics, Third Edition: For Industry, Government, Education","author":"W. Edwards Deming","enjoyment":4,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S2","subject":"Lean & Flow","family":"Systems","legacyMatches":"E3"},{"title":"Playing to Win","author":"Michael Lewis","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"The Culture Code: The Secrets of Highly Successful Groups","author":"Daniel Coyle","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"P3"},{"title":"From the Streets to the Suites: Words + Music, Vol. 36","author":"Snoop Dogg","enjoyment":4,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"How to Play the Guitar and Y: Words + Music, Vol. 21","author":"Elvis Costello","enjoyment":4,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"I Am Mine: Words + Music, Vol. 24","author":"Eddie Vedder","enjoyment":4,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"The Road to Redunktion: Words + Music, Vol. 29","author":"Tenacious D","enjoyment":4,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"Cannabis Is Medicine: How Medical Cannabis and CBD Are Healing Everything from Anxiety to Chronic Pain","author":"Bonni Goldstein MD MD","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"The Wager: A Tale of Shipwreck, Mutiny and Murder","author":"David Grann","enjoyment":4,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E1","subject":"Geopolitics & Conflict","family":"External","legacyMatches":"None"},{"title":"The Circadian Code: Lose Weight, Supercharge Your Energy, and Transform Your Health from Morning to Midnight","author":"Satchin Panda PhD","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"Impact Players: How to Take the Lead, Play Bigger, and Multiply Your Impact","author":"Liz Wiseman","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"None"},{"title":"How to Rock It Like a TED Talk: The Insider’s Guide to Prepare and Deliver Powerful Presentations","author":"Cathey Armillas","enjoyment":4,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"None"},{"title":"Indistractable: How to Control Your Attention and Choose Your Life","author":"Nir Eyal","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"None"},{"title":"The Art of Public Speaking: Lessons from the Greatest Speeches in History","author":"John R. Hale","enjoyment":4,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"E3"},{"title":"How to Build Meaningful Relationships Through Conversation","author":"Carol Ann Lloyd","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"P2"},{"title":"Lean: An Essential Guide to Lean Startup, Lean Six Sigma, Lean Analytics, Lean Enterprise, Lean Manufacturing, Agile Project Management, Kanban and Scrum","author":"James Edge","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S2","subject":"Lean & Flow","family":"Systems","legacyMatches":"P3; S2; S3"},{"title":"Fierce Conversations: Achieving Success at Work & in Life, One Conversation at a Time","author":"Susan Scott","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"P2"},{"title":"The Subtle Art of Not Giving a F*ck: A Counterintuitive Approach to Living a Good Life","author":"Mark Manson","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"None"},{"title":"Strengths Based Leadership: Great Leaders, Teams, and Why People Follow","author":"Tom Rath","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"P1; P2; P3"},{"title":"The Dichotomy of Leadership","author":"Jocko Willink","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"P1"},{"title":"Scrum","author":"Jeff Sutherland","enjoyment":4,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S3","subject":"Agile & Delivery","family":"Systems","legacyMatches":"S3"},{"title":"The Thinking Machine: Jensen Huang, Nvidia, and the World's Most Coveted Microchip","author":"Stephen Witt","enjoyment":3.75,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E2","subject":"Markets & Economy","family":"External","legacyMatches":"E3"},{"title":"Resolute: How We Humans Keep Finding Ways to Beat the Toughest Odds","author":"Benjamin Hall","enjoyment":3.75,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"None"},{"title":"High Output Management","author":"Andrew S. Grove","enjoyment":3.75,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"P3"},{"title":"Buy Back Your Time: Get Unstuck, Reclaim Your Freedom, and Build Your Empire","author":"Dan Martell","enjoyment":3.75,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"None"},{"title":"Atomic Habits: An Easy & Proven Way to Build Good Habits & Break Bad Ones","author":"James Clear","enjoyment":3.75,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"P3"},{"title":"The Toyota Way (Second Edition): 14 Management Principles from the World's Greatest Manufacturer","author":"Jeffrey Liker","enjoyment":3.75,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S2","subject":"Lean & Flow","family":"Systems","legacyMatches":"P3; S2; E3"},{"title":"The Extraordinary Coach: How the Best Leaders Help Others Grow","author":"John H. Zenger","enjoyment":3.75,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"P1; P2"},{"title":"Your Next Five Moves: Master the Art of Business Strategy","author":"Patrick Bet-David","enjoyment":3.75,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"S1"},{"title":"Making of the Atomic Bomb: 25th Anniversary Edition","author":"Richard Rhodes","enjoyment":3.75,"impact":3.75,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E1","subject":"Geopolitics & Conflict","family":"External","legacyMatches":"None"},{"title":"The Supply Chain Revolution: Innovative Sourcing and Logistics for a Fiercely Competitive World","author":"Suman Sarkar","enjoyment":3.75,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"S1; E3"},{"title":"Interview with Desire and Get Hired!: How to Ace the Interview, Sell Yourself and Get Your Dream Job","author":"Denise Wilkerson","enjoyment":3.75,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"None"},{"title":"Alcohol Explained","author":"William Porter","enjoyment":3.75,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"Critical Business Skills for Success","author":"The Great Courses","enjoyment":3.75,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"None"},{"title":"Tell Me Lies","author":"J. P. Pomare","enjoyment":3.75,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"Reset: How to Change What's Not Working","author":"Dan Heath","enjoyment":3.5,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S2","subject":"Lean & Flow","family":"Systems","legacyMatches":"None"},{"title":"Nuclear War: A Scenario","author":"Annie Jacobsen","enjoyment":3.5,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"E1","subject":"Geopolitics & Conflict","family":"External","legacyMatches":"E1; E3"},{"title":"Invent and Wander: The Collected Writings of Jeff Bezos, with an Introduction by Walter Isaacson","author":"Jeff Bezos","enjoyment":3.5,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"None"},{"title":"Beastie Boys Book","author":"Michael Diamond","enjoyment":3.5,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"How to Be Exceptional: Drive Leadership Success by Magnifying Your Strengths","author":"John H. Zenger","enjoyment":3.5,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"P1"},{"title":"The New Extraordinary Leader, 3rd Edition: Turning Good Managers into Great Leaders","author":"John H. Zenger","enjoyment":3.5,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"P1; P3"},{"title":"Developing Leadership Skills: Problem Solving, Improvement & A3 Thinking","author":"Jeffrey Liker","enjoyment":3.5,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S2","subject":"Lean & Flow","family":"Systems","legacyMatches":"P1"},{"title":"Strong Supply Chains Through Resilient Operations: Five Principles for Leaders to Win in a Volatile World","author":"Suketu Gandhi","enjoyment":3.5,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"P1; S1; E3"},{"title":"The Logic of Sports Betting","author":"Ed Miller","enjoyment":3.5,"impact":2.5,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"What Got You Here Won't Get You There: How Successful People Become Even More Successful","author":"Marshall Goldsmith","enjoyment":3.25,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"P3"},{"title":"Fantasy Football Today DFS","author":"CBS Sports Fantasy Football NFL DFS DFS","enjoyment":3,"impact":1,"source":"Original list","reviewStatus":null,"evidence":null,"comment":null,"provenance":"Original user rating","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"Rocket Fuel","author":"Gino Wickman and Mark C. Winters","enjoyment":4.25,"impact":5,"source":"2026-12-21 update","reviewStatus":"DRAFT — REVIEW","evidence":"Moderate","comment":"Completed; used Visionary/Integrator exercise (≈90/≈67) to evaluate your COO fit. Enjoyment not directly rated.","provenance":"Provisional — retained draft","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"None"},{"title":"It's Not Luck","author":"Eliyahu M. Goldratt","enjoyment":4.5,"impact":5,"source":"2026-12-21 update","reviewStatus":"DRAFT — REVIEW","evidence":"High","comment":"You called it very insightful; the cloud exercises need visual/hands-on practice.","provenance":"Provisional — retained draft","code":"S2","subject":"Lean & Flow","family":"Systems","legacyMatches":"None"},{"title":"The Second in Command","author":"Cameron Herold","enjoyment":3.75,"impact":3.75,"source":"2026-12-21 update","reviewStatus":"DRAFT — REVIEW","evidence":"High","comment":"Useful to see the CEO perspective, but familiar and not particularly enlightening.","provenance":"Provisional — retained draft","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"None"},{"title":"The End Is Always Near","author":"Dan Carlin","enjoyment":4.25,"impact":4,"source":"2026-12-21 update","reviewStatus":"NEEDS YOUR RATING","evidence":"Insufficient","comment":"Discussed as a recommendation; no confirmed reaction or completion.","provenance":"New user-entered rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"None"},{"title":"Flow","author":"Mihaly Csikszentmihalyi","enjoyment":3.25,"impact":2.5,"source":"2026-12-21 update","reviewStatus":"DRAFT — REVIEW","evidence":"High","comment":"Interesting concept, but an audiobook chore; attention wandered.","provenance":"Provisional — retained draft","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"S2"},{"title":"Drive","author":"Daniel H. Pink","enjoyment":4,"impact":3.75,"source":"2026-12-21 update","reviewStatus":"DRAFT — REVIEW","evidence":"Moderate","comment":"Its creativity message resonated strongly; no overall numeric evaluation recorded.","provenance":"Provisional — retained draft","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"None"},{"title":"The Five Temptations of a CEO","author":"Patrick Lencioni","enjoyment":3.75,"impact":3.5,"source":"2026-12-21 update","reviewStatus":"NEEDS YOUR RATING","evidence":"Insufficient","comment":"Added to library; no individual listening reaction located.","provenance":"New user-entered rating","code":"P3","subject":"Culture & Management","family":"People","legacyMatches":"None"},{"title":"Issues","author":"Mark O’Donnell, Sue Hawkes, and Jill Young","enjoyment":null,"impact":null,"source":"2026-12-21 update","reviewStatus":"NEEDS YOUR RATING","evidence":"Insufficient","comment":"Added to library; no individual listening reaction located.","provenance":"Unrated","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"None"},{"title":"Leadership and Self-Deception","author":"The Arbinger Institute","enjoyment":null,"impact":null,"source":"2026-12-21 update","reviewStatus":"NEEDS YOUR RATING","evidence":"Insufficient","comment":"Added to library; no individual listening reaction located.","provenance":"Unrated","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"P1"},{"title":"Silos, Politics and Turf Wars","author":"Patrick Lencioni","enjoyment":null,"impact":null,"source":"2026-12-21 update","reviewStatus":"NEEDS YOUR RATING","evidence":"Insufficient","comment":"Added to library; no individual listening reaction located.","provenance":"Unrated","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"E1; E3"},{"title":"The Three Signs of a Miserable Job","author":"Patrick Lencioni","enjoyment":null,"impact":null,"source":"2026-12-21 update","reviewStatus":"NEEDS YOUR RATING","evidence":"Insufficient","comment":"Added to library; no individual listening reaction located.","provenance":"Unrated","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"None"},{"title":"Getting Naked","author":"Patrick Lencioni","enjoyment":5,"impact":3.75,"source":"2026-12-21 update","reviewStatus":"DRAFT — REVIEW","evidence":"High","comment":"Among your favorite leadership fables; you explicitly loved it. Impact score remains an estimate.","provenance":"Provisional — retained draft","code":"P2","subject":"Coaching & Teams","family":"People","legacyMatches":"None"},{"title":"Start with No","author":"Jim Camp","enjoyment":5,"impact":5,"source":"2026-12-21 update","reviewStatus":"DRAFT — REVIEW","evidence":"High","comment":"Listened twice; ideas were useful enough to apply in your business work.","provenance":"Provisional — retained draft","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"None"},{"title":"To Sell Is Human","author":"Daniel H. Pink","enjoyment":2.75,"impact":1,"source":"2026-12-21 update","reviewStatus":"DRAFT — REVIEW","evidence":"High","comment":"Unimpressive, lost attention; poor listening fit.","provenance":"Provisional — retained draft","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"None"},{"title":"Churchill’s Ministry of Ungentlemanly Warfare","author":"Giles Milton","enjoyment":5,"impact":4.5,"source":"2026-12-21 update","reviewStatus":"NEEDS YOUR RATING","evidence":"Insufficient","comment":"You were interested in downloading it, but no actual listening reaction located.","provenance":"New user-entered rating","code":"E1","subject":"Geopolitics & Conflict","family":"External","legacyMatches":"E1"},{"title":"Leadership Is Language","author":"L. David Marquet","enjoyment":null,"impact":null,"source":"2026-12-21 update","reviewStatus":"NEEDS YOUR RATING","evidence":"Insufficient","comment":"Added to library; no reaction located (separate from Turn the Ship Around!).","provenance":"Unrated","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"P1"},{"title":"The Checklist Manifesto","author":"Atul Gawande","enjoyment":3,"impact":1,"source":"2026-12-21 update","reviewStatus":"DRAFT — REVIEW","evidence":"High","comment":"You called it 'blah' and below your experience level.","provenance":"Provisional — retained draft","code":"S2","subject":"Lean & Flow","family":"Systems","legacyMatches":"None"},{"title":"Profit First","author":"Mike Michalowicz","enjoyment":null,"impact":null,"source":"2026-12-21 update","reviewStatus":"NEEDS YOUR RATING","evidence":"Insufficient","comment":"Added to library; no individual listening reaction located.","provenance":"Unrated","code":"S1","subject":"Ops Execution","family":"Systems","legacyMatches":"None"},{"title":"Fingerprints of the Gods","author":"Graham Hancock","enjoyment":4.25,"impact":3.75,"source":"2026-12-21 update","reviewStatus":"NEEDS YOUR RATING","evidence":"Insufficient","comment":"Added to library; no individual listening reaction located.","provenance":"New user-entered rating","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"None"},{"title":"AI Unlocking the Secrets of Göbekli Tepe","author":"Richard Murch","enjoyment":null,"impact":null,"source":"2026-12-21 update","reviewStatus":"NEEDS YOUR RATING","evidence":"Insufficient","comment":"Added to library; no individual listening reaction located.","provenance":"Unrated","code":"E3","subject":"History & Governance","family":"External","legacyMatches":"None"},{"title":"Salt, Fat, Acid, Heat","author":"Samin Nosrat","enjoyment":4.25,"impact":2.5,"source":"2026-12-21 update","reviewStatus":"DRAFT — REVIEW","evidence":"Moderate","comment":"You said you were enjoying it; later completion and long-term impact not confirmed.","provenance":"Provisional — retained draft","code":"Other","subject":"Other / outside themes","family":"Other","legacyMatches":"None"},{"title":"Turn the Ship Around!","author":"L. David Marquet","enjoyment":4.75,"impact":5,"source":"2026-12-21 update","reviewStatus":"DRAFT — REVIEW","evidence":"High","comment":"Enjoyed the leader-leader approach and considered a future re-listen. Impact inferred from relevance.","provenance":"Provisional — retained draft","code":"P1","subject":"Leadership & Influence","family":"People","legacyMatches":"None"}];
+const CANDIDATES = [{"title":"The Last Stand of the Tin Can Sailors","author":"James D. Hornfischer","year":2004,"topics":["history","war","survival","american"],"styles":["real","story","fast","character"],"pace":5,"depth":4},{"title":"The Winter Fortress","author":"Neal Bascomb","year":2016,"topics":["history","war","survival","adventure"],"styles":["real","story","fast","character"],"pace":5,"depth":3},{"title":"Operation Mincemeat","author":"Ben Macintyre","year":2010,"topics":["war","history","mystery"],"styles":["real","story","character"],"pace":4,"depth":2},{"title":"The Spy and the Traitor","author":"Ben Macintyre","year":2018,"topics":["history","mystery","war"],"styles":["real","story","fast","character"],"pace":5,"depth":3},{"title":"A Woman of No Importance","author":"Sonia Purnell","year":2019,"topics":["war","history","survival","adventure"],"styles":["real","story","character"],"pace":4,"depth":3},{"title":"The Splendid and the Vile","author":"Erik Larson","year":2020,"topics":["war","history","leadership"],"styles":["real","story","character","deep"],"pace":4,"depth":3},{"title":"Unbroken","author":"Laura Hillenbrand","year":2010,"topics":["war","history","survival","inspiration"],"styles":["real","story","fast","character"],"pace":5,"depth":5},{"title":"Endurance","author":"Alfred Lansing","year":1959,"topics":["survival","history","adventure"],"styles":["real","story","character"],"pace":4,"depth":3},{"title":"In the Heart of the Sea","author":"Nathaniel Philbrick","year":2000,"topics":["survival","history","adventure"],"styles":["real","story","character"],"pace":4,"depth":4},{"title":"Dead Wake","author":"Erik Larson","year":2015,"topics":["history","war","survival"],"styles":["real","story","character"],"pace":4,"depth":3},{"title":"The Boys in the Boat","author":"Daniel James Brown","year":2013,"topics":["american","history","inspiration"],"styles":["real","story","character"],"pace":4,"depth":2},{"title":"The Perfect Mile","author":"Neal Bascomb","year":2004,"topics":["history","inspiration","psychology"],"styles":["real","story","character"],"pace":4,"depth":2},{"title":"The Lost City of the Monkey God","author":"Douglas Preston","year":2017,"topics":["adventure","history","ancient","mystery"],"styles":["real","story","character"],"pace":4,"depth":2},{"title":"The River of Doubt","author":"Candice Millard","year":2005,"topics":["american","history","survival","adventure","leadership"],"styles":["real","story","character","fast"],"pace":5,"depth":4},{"title":"Midnight in Chernobyl","author":"Adam Higginbotham","year":2019,"topics":["history","science","survival","leadership"],"styles":["real","story","character","fast"],"pace":5,"depth":4},{"title":"Challenger","author":"Adam Higginbotham","year":2024,"topics":["american","history","science","leadership","survival"],"styles":["real","story","character"],"pace":4,"depth":4},{"title":"The Indifferent Stars Above","author":"Daniel James Brown","year":2009,"topics":["american","history","survival","adventure"],"styles":["real","story","character"],"pace":4,"depth":5},{"title":"In the Kingdom of Ice","author":"Hampton Sides","year":2014,"topics":["american","history","survival","adventure"],"styles":["real","story","character"],"pace":4,"depth":4},{"title":"Say Nothing","author":"Patrick Radden Keefe","year":2019,"topics":["history","mystery","war","psychology"],"styles":["real","story","character"],"pace":4,"depth":4},{"title":"A Fever in the Heartland","author":"Timothy Egan","year":2023,"topics":["american","history","psychology","leadership"],"styles":["real","story","character"],"pace":4,"depth":4},{"title":"Into Thin Air","author":"Jon Krakauer","year":1997,"topics":["survival","adventure","psychology"],"styles":["real","story","fast","character"],"pace":5,"depth":4},{"title":"The Emerald Mile","author":"Kevin Fedarko","year":2013,"topics":["survival","adventure","american"],"styles":["real","story","fast","character"],"pace":5,"depth":3},{"title":"Empire of the Summer Moon","author":"S. C. Gwynne","year":2010,"topics":["american","history","war"],"styles":["real","story","character","deep"],"pace":4,"depth":4},{"title":"The Hot Zone","author":"Richard Preston","year":1994,"topics":["science","survival","history"],"styles":["real","story","fast"],"pace":5,"depth":4},{"title":"The Lost City of Z","author":"David Grann","year":2009,"topics":["history","adventure","mystery","survival"],"styles":["real","story","character"],"pace":4,"depth":3},{"title":"Destiny of the Republic","author":"Candice Millard","year":2011,"topics":["american","history","leadership","science"],"styles":["real","story","character"],"pace":4,"depth":3},{"title":"Hero of the Empire","author":"Candice Millard","year":2016,"topics":["history","war","leadership","survival"],"styles":["real","story","character","fast"],"pace":5,"depth":3},{"title":"The Looming Tower","author":"Lawrence Wright","year":2006,"topics":["history","war","geopolitics","leadership"],"styles":["real","story","character","deep"],"pace":4,"depth":5},{"title":"Ghost Wars","author":"Steve Coll","year":2004,"topics":["history","war","geopolitics"],"styles":["real","deep","character"],"pace":3,"depth":5},{"title":"Prisoners of Geography","author":"Tim Marshall","year":2015,"topics":["geopolitics","history","economy"],"styles":["real","conversational","deep"],"pace":3,"depth":3},{"title":"The Guns of August","author":"Barbara W. Tuchman","year":1962,"topics":["history","war","geopolitics","leadership"],"styles":["real","story","deep"],"pace":3,"depth":5},{"title":"The Goal","author":"Eliyahu M. Goldratt & Jeff Cox","year":1984,"topics":["business","leadership","work","operations"],"styles":["fable","story","practical","character"],"pace":4,"depth":2},{"title":"The Phoenix Project","author":"Gene Kim, Kevin Behr & George Spafford","year":2013,"topics":["business","leadership","work","operations"],"styles":["fable","story","practical"],"pace":4,"depth":2},{"title":"The Ideal Team Player","author":"Patrick Lencioni","year":2016,"topics":["business","leadership","teams"],"styles":["fable","story","practical","character"],"pace":4,"depth":2},{"title":"The Motive","author":"Patrick Lencioni","year":2020,"topics":["business","leadership"],"styles":["fable","story","practical","character"],"pace":4,"depth":2},{"title":"The Go-Giver","author":"Bob Burg & John David Mann","year":2007,"topics":["business","leadership","psychology"],"styles":["fable","story","practical"],"pace":4,"depth":2},{"title":"The Culture Code","author":"Daniel Coyle","year":2018,"topics":["leadership","teams","culture","psychology"],"styles":["real","story","practical"],"pace":4,"depth":3},{"title":"The Coaching Habit","author":"Michael Bungay Stanier","year":2016,"topics":["leadership","coaching","teams"],"styles":["practical","conversational"],"pace":4,"depth":2},{"title":"Unreasonable Hospitality","author":"Will Guidara","year":2022,"topics":["leadership","culture","business","customer"],"styles":["real","story","practical","character"],"pace":4,"depth":3},{"title":"Creativity, Inc.","author":"Ed Catmull","year":2014,"topics":["leadership","culture","business","innovation"],"styles":["real","story","practical"],"pace":4,"depth":4},{"title":"The Ride of a Lifetime","author":"Robert Iger","year":2019,"topics":["leadership","business","culture"],"styles":["real","story","practical","character"],"pace":4,"depth":3},{"title":"Shoe Dog","author":"Phil Knight","year":2016,"topics":["business","leadership","entrepreneurship"],"styles":["real","story","character"],"pace":5,"depth":3},{"title":"Bad Blood","author":"John Carreyrou","year":2018,"topics":["business","leadership","ethics","technology"],"styles":["real","story","fast","character"],"pace":5,"depth":4},{"title":"American Kingpin","author":"Nick Bilton","year":2017,"topics":["business","technology","crime","psychology"],"styles":["real","story","fast","character"],"pace":5,"depth":4},{"title":"Red Notice","author":"Bill Browder","year":2015,"topics":["business","geopolitics","crime","history"],"styles":["real","story","fast","character"],"pace":5,"depth":4},{"title":"Thinking in Systems","author":"Donella H. Meadows","year":2008,"topics":["systems","business","operations","psychology"],"styles":["practical","deep"],"pace":2,"depth":5},{"title":"High Output Management","author":"Andrew S. Grove","year":1983,"topics":["leadership","operations","business","management"],"styles":["practical","deep"],"pace":3,"depth":4},{"title":"The Prodigal God","author":"Timothy Keller","year":2008,"topics":["faith","psychology","inspiration"],"styles":["conversational","practical"],"pace":3,"depth":2},{"title":"All Things New","author":"John Eldredge","year":2017,"topics":["faith","psychology","inspiration"],"styles":["conversational","practical"],"pace":3,"depth":2},{"title":"The Chosen: I Have Called You by Name","author":"Jerry B. Jenkins","year":2021,"topics":["faith","history","fiction"],"styles":["story","character"],"pace":4,"depth":2},{"title":"The Great Divorce","author":"C. S. Lewis","year":1945,"topics":["faith","psychology","fiction"],"styles":["story","allegory"],"pace":3,"depth":3},{"title":"The Boys in the Cave","author":"Matt Gutman","year":2018,"topics":["survival","adventure","leadership"],"styles":["real","story","fast","character"],"pace":5,"depth":3},{"title":"The Comfort Crisis","author":"Michael Easter","year":2021,"topics":["psychology","adventure","inspiration"],"styles":["real","story","practical","conversational"],"pace":4,"depth":3},{"title":"America in 25 Revolutions","author":"Garrett M. Graff","year":2026,"fresh":true,"topics":["american","history","governance"],"styles":["real","story","deep"],"pace":4,"depth":4},{"title":"Days of Love and Rage","author":"Anand Gopal","year":2026,"fresh":true,"topics":["war","geopolitics","history","leadership"],"styles":["real","story","character","deep"],"pace":4,"depth":5},{"title":"Stay Alive: Berlin, 1939-1945","author":"Ian Buruma","year":2026,"fresh":true,"topics":["war","history","survival"],"styles":["real","story","character","deep"],"pace":4,"depth":4},{"title":"The Theater: Courage and Survival in the Defining Atrocity of the Ukraine War","author":"James Verini","year":2026,"fresh":true,"topics":["war","survival","geopolitics","history"],"styles":["real","story","character"],"pace":5,"depth":5},{"title":"This Vast Enterprise: A New History of Lewis & Clark","author":"Craig Fehrman","year":2026,"fresh":true,"topics":["american","history","adventure","leadership"],"styles":["real","story","deep"],"pace":4,"depth":4},{"title":"Biological War: A Scenario","author":"Annie Jacobsen","year":2026,"fresh":true,"topics":["war","science","survival","geopolitics"],"styles":["real","story","fast"],"pace":5,"depth":4},{"title":"Band on the Run: Xenophon and the First Great Mercenary Army’s Epic Escape from Persia","author":"Robert L. O’Connell","year":2026,"fresh":true,"topics":["ancient","war","survival","adventure","leadership"],"styles":["real","story","fast","character"],"pace":5,"depth":4},{"title":"The Six Minute War: Reagan, Russia and the Race to Automate Armageddon","author":"Michael Dobbs","year":2026,"fresh":true,"topics":["war","geopolitics","technology","history"],"styles":["real","story","fast","deep"],"pace":5,"depth":4},{"title":"London Falling","author":"Patrick Radden Keefe","year":2026,"fresh":true,"topics":["mystery","crime","psychology"],"styles":["real","story","character","fast"],"pace":5,"depth":4},{"title":"The Revolutionists","author":"Jason Burke","year":2026,"fresh":true,"topics":["war","geopolitics","history"],"styles":["real","story","deep"],"pace":4,"depth":4}];
+const STORE = "yard:listening-room:v1";
+const THEME = {
+ P1:["People","Leadership & Influence"],P2:["People","Coaching & Teams"],P3:["People","Culture & Management"],
+ S1:["Systems","Ops Execution"],S2:["Systems","Lean & Flow"],S3:["Systems","Agile & Delivery"],
+ E1:["External","Geopolitics & Conflict"],E2:["External","Markets & Economy"],E3:["External","History & Governance"],
+ Other:["Other","Other / outside themes"]
+};
+const MOODS = {
+ page:{name:"Can't-stop listening", enjoy:.72, impact:.28, topics:["survival","adventure","war","mystery","crime","history"], styles:["story","fast","real","character"]},
+ leader:{name:"Make me a better leader", enjoy:.43, impact:.57, topics:["leadership","business","work","teams","coaching","culture","operations","management"], styles:["story","practical","fable","real","character"]},
+ history:{name:"History, war & survival", enjoy:.64, impact:.36, topics:["history","war","survival","american","ancient","geopolitics","adventure"], styles:["story","real","character","fast","deep"]},
+ think:{name:"Help me think", enjoy:.38, impact:.62, topics:["leadership","business","psychology","science","systems","operations","history","economy","technology"], styles:["practical","real","deep","story"]},
+ faith:{name:"Faith & perspective", enjoy:.55, impact:.45, topics:["faith","inspiration","psychology","history"], styles:["conversational","story","character","practical"]},
+ wild:{name:"Surprise me", enjoy:.60, impact:.40, topics:[], styles:["story","real","character"]}
+};
+const KEYWORDS = {
+ leadership:["leadership","leader","ceo","coo","manage","manager","influence","executive"],
+ teams:["team","coach","coaching","culture","people","employee","organization","org"],
+ operations:["operations","operation","plant","factory","manufacturing","supply","inventory","erp","process","execution","lean"],
+ business:["business","strategy","company","customer","growth","entrepreneur","finance"],
+ history:["history","historical","past","american","america","civil war","revolution"],
+ war:["war","military","battle","churchill","wwii","world war","nuclear","ukraine","conflict"],
+ survival:["survival","survive","expedition","shipwreck","disaster","adventure"],
+ geopolitics:["geopolitics","global","china","russia","middle east","government","politics"],
+ science:["science","technology","ai","engineering","space","nuclear","biology"],
+ faith:["faith","christian","christianity","jesus","god","bible","meaning","spiritual"],
+ psychology:["psychology","motivation","habit","mind","behavior","thinking"],
+ mystery:["spy","espionage","mystery","crime","investigation"]
+};
+let state = loadState();
+let choice = {mood:"page",attn:"normal",context:"",nonce:state.nonce||0};
+let lastResults = [];
+
+function loadState(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(STORE)||"{}");
+    return {saved:raw.saved||[],notTonight:raw.notTonight||{},listened:raw.listened||[],phoneBooks:raw.phoneBooks||[],nonce:raw.nonce||0};
+  }catch(e){return {saved:[],notTonight:{},listened:[],phoneBooks:[],nonce:0}}
+}
+function saveState(){localStorage.setItem(STORE,JSON.stringify(state))}
+function norm(s){return String(s||"").toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9]+/g," ").trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
+function avg(a){const x=a.filter(v=>Number.isFinite(+v)).map(Number);return x.length?x.reduce((p,c)=>p+c,0)/x.length:null}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2600)}
+function allBooks(){
+  const phone=state.phoneBooks.map((b,i)=>({...b,source:"Phone update",local:true,_order:HISTORY.length+i}));
+  return HISTORY.map((b,i)=>({...b,status:"finished",_order:i})).concat(phone);
+}
+function knownSet(){return new Set(allBooks().filter(b=>b.status!=="saved").map(b=>norm(b.title)).concat(state.listened.map(norm)))}
+function ratedBooks(){return allBooks().filter(b=>Number.isFinite(+b.enjoyment)&&Number.isFinite(+b.impact))}
+function themeStats(){
+  const map={}; Object.keys(THEME).forEach(k=>map[k]={code:k,count:0,rated:0,enjoy:[],impact:[]});
+  allBooks().forEach(b=>{const k=THEME[b.code]?b.code:"Other";map[k].count++; if(Number.isFinite(+b.enjoyment)&&Number.isFinite(+b.impact)){map[k].rated++;map[k].enjoy.push(+b.enjoyment);map[k].impact.push(+b.impact)}});
+  Object.values(map).forEach(x=>{x.avgEnjoy=avg(x.enjoy);x.avgImpact=avg(x.impact)});
+  return map;
+}
+function codesForCandidate(c){
+  const out=new Set();
+  c.topics.forEach(t=>{
+    if(["leadership"].includes(t)){out.add("P1");out.add("P2")}
+    if(["teams","coaching"].includes(t))out.add("P2");
+    if(["culture","psychology","inspiration","management"].includes(t))out.add("P3");
+    if(["business","work","operations","systems","finance","customer","entrepreneurship"].includes(t))out.add("S1");
+    if(["lean"].includes(t))out.add("S2");
+    if(["innovation","project","agile"].includes(t))out.add("S3");
+    if(["war","geopolitics","conflict"].includes(t))out.add("E1");
+    if(["economy","technology","science"].includes(t))out.add("E2");
+    if(["history","american","ancient","governance"].includes(t))out.add("E3");
+  });
+  if(!out.size)out.add("Other");
+  return [...out];
+}
+function textTopics(txt){
+  const s=norm(txt);const hits=new Set();
+  Object.entries(KEYWORDS).forEach(([topic,words])=>{if(words.some(w=>s.includes(norm(w))))hits.add(topic)});
+  return [...hits];
+}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)}
+function candidateScore(c){
+  const mood=MOODS[choice.mood], stats=themeStats(), codes=codesForCandidate(c);
+  const histE=avg(codes.map(k=>stats[k]?.avgEnjoy).filter(Number.isFinite))||4.0;
+  const histI=avg(codes.map(k=>stats[k]?.avgImpact).filter(Number.isFinite))||2.8;
+  let score=52 + ((histE-3.8)*10*mood.enjoy) + ((histI-2.4)*8*mood.impact);
+
+  const topicHits=c.topics.filter(t=>mood.topics.includes(t)).length;
+  const styleHits=c.styles.filter(t=>mood.styles.includes(t)).length;
+  score += Math.min(15,topicHits*4.2) + Math.min(12,styleHits*3.0);
+
+  const ctx=textTopics(choice.context);
+  score += c.topics.filter(t=>ctx.includes(t)).length*7;
+  if(ctx.includes("teams")&&c.topics.some(t=>["teams","coaching","leadership","culture"].includes(t)))score+=6;
+  if(ctx.includes("operations")&&c.topics.some(t=>["operations","business","systems","leadership"].includes(t)))score+=6;
+
+  if(choice.attn==="easy"){score += c.pace>=4?7:0; score += c.depth<=3?6:-Math.max(0,c.depth-3)*4}
+  if(choice.attn==="normal"){score += c.pace>=4?4:0; score += c.depth<=4?2:0}
+  if(choice.attn==="focus"){score += c.depth>=4?7:0; score += c.styles.includes("deep")?4:0}
+
+  if(choice.mood==="page"){score += (c.pace-3)*4}
+  if(choice.mood==="leader"&&c.styles.includes("fable"))score+=7;
+  if(choice.mood==="history"&&c.styles.includes("real"))score+=5;
+  if(choice.mood==="think"){score += c.depth>=4?5:0}
+  if(choice.mood==="faith"&&c.topics.includes("faith"))score+=14;
+  if(choice.mood==="wild"){score += ((hash(c.title+"wild"+choice.nonce)%1700)/100)-7}
+
+  if(c.fresh)score+=2.5;
+  if(state.saved.some(x=>norm(x.title)===norm(c.title)))score+=2;
+
+  const nt=state.notTonight[norm(c.title)];
+  if(nt && Date.now()-nt < 1000*60*60*24*21) score-=28;
+
+  score += ((hash(c.title+"|"+choice.nonce)%500)/100)-2.5;
+  return clamp(score,50,98);
+}
+function explain(c){
+  const reasons=[], codes=codesForCandidate(c), stats=themeStats();
+  const best=codes.map(k=>({k,e:stats[k]?.avgEnjoy||0,i:stats[k]?.avgImpact||0})).sort((a,b)=>(b.e+b.i)-(a.e+a.i))[0];
+  if(c.styles.includes("story"))reasons.push("story-first");
+  if(c.styles.includes("real"))reasons.push("real stakes");
+  if(c.pace>=5)reasons.push("fast momentum");
+  else if(c.pace>=4)reasons.push("steady momentum");
+  if(c.styles.includes("fable"))reasons.push("fable format");
+  if(best&&THEME[best.k])reasons.push(THEME[best.k][1]);
+  if(c.fresh)reasons.push("fresh 2026 shelf");
+  const ctx=textTopics(choice.context);
+  const ctxHit=c.topics.find(t=>ctx.includes(t));
+  if(ctxHit)reasons.unshift("matches what's on your mind");
+  return reasons.slice(0,4);
+}
+function rankCandidates(){
+  const known=knownSet();
+  return CANDIDATES.filter(c=>!known.has(norm(c.title)))
+    .map(c=>({...c,score:candidateScore(c)}))
+    .sort((a,b)=>b.score-a.score);
+}
+function audibleUrl(c){return "https://www.audible.com/search?keywords="+encodeURIComponent(c.title+" "+c.author)}
+function googleUrl(c){return "https://www.google.com/search?q="+encodeURIComponent(c.title+" "+c.author+" audiobook")}
+function renderBook(c,i){
+  const rs=explain(c);
+  return `<article class="bookcard ${i===0?"best":""}">
+    <div class="booktop"><div><div class="eyebrow" style="color:#9a6a46">${i===0?"Best match":"Also worth considering"}</div>
+      <h3>${esc(c.title)}</h3><div class="author">${esc(c.author)}${c.year?" · "+c.year:""}</div></div>
+      <div class="fit"><div>${Math.round(c.score)}<small>fit</small></div></div></div>
+    <div class="badges">${c.fresh?'<span class="badge fresh">2026 fresh shelf</span>':""}<span class="badge">pace ${c.pace}/5</span><span class="badge">depth ${c.depth}/5</span></div>
+    <p class="why">${whySentence(c)}</p>
+    <div class="reasonlist">${rs.map(r=>`<span class="reason">${esc(r)}</span>`).join("")}</div>
+    <div class="bookactions">
+      <a class="btn ink" target="_blank" rel="noopener" href="${audibleUrl(c)}">Search Audible ↗</a>
+      <button class="btn ghost" data-save="${esc(c.title)}">Save</button>
+      <button class="btn ghost" data-not="${esc(c.title)}">Not tonight</button>
+      <button class="btn ghost" data-listened="${esc(c.title)}">Already listened</button>
+    </div>
+  </article>`;
+}
+function whySentence(c){
+  const m=choice.mood;
+  if(m==="page")return "This leans toward the part of your history that rewards narrative momentum, memorable people and stakes that feel real.";
+  if(m==="leader")return "It lines up with the leadership side of your shelf while favoring story and practical application over a long abstract framework.";
+  if(m==="history")return "It sits in one of your most reliable enjoyment lanes: history carried by people, conflict, survival or consequential decisions.";
+  if(m==="think")return "This is weighted toward personal impact tonight — something likely to give you a useful lens rather than only a good story.";
+  if(m==="faith")return "This is aimed at perspective and meaning while still respecting your preference for a human, listenable delivery.";
+  return "It is a deliberate step outside the most obvious answer, but still shares enough of your proven listening pattern to be worth the risk.";
+}
+function renderRecommendations(wild=false){
+  choice.context=document.getElementById("context").value.trim();
+  choice.nonce=++state.nonce; state.nonce=choice.nonce; saveState();
+  const ranked=rankCandidates();
+  if(!ranked.length){document.getElementById("results").innerHTML='<div class="empty">Your candidate shelf is exhausted. Time to refresh the catalog.</div>';return}
+  let picks;
+  if(wild){
+    const pool=ranked.slice(0,Math.min(18,ranked.length));
+    const idx=hash(choice.context+"|"+choice.nonce)%pool.length;picks=[pool[idx]];
+    document.getElementById("resultTitle").textContent="One wild card";
+    document.getElementById("resultSub").textContent="Still shaped by your history, just with more room for surprise.";
+  }else{
+    picks=ranked.slice(0,3);
+    document.getElementById("resultTitle").textContent="Three worth your time";
+    document.getElementById("resultSub").textContent=`${MOODS[choice.mood].name} · ${choice.attn==="easy"?"easy attention":choice.attn==="focus"?"ready to focus":"normal attention"}`;
+  }
+  lastResults=picks;
+  document.getElementById("results").innerHTML=picks.map(renderBook).join("");
+  renderSavedPreview();
+}
+function copyChatPrompt(){
+  if(!lastResults.length)return toast("Find a shortlist first.");
+  const books=lastResults.map((b,i)=>`${i+1}. ${b.title} — ${b.author}`).join("\n");
+  const prompt=`I'm choosing my next audiobook. My Listening Room is using my history of 137+ listens with separate Enjoyment and Impact ratings. Tonight I want: ${MOODS[choice.mood].name}. Attention level: ${choice.attn}. ${choice.context?`What's on my mind: ${choice.context}`:""}\n\nMy shortlist:\n${books}\n\nCompare these for me based on my known preferences: strong narrative nonfiction, real people/stakes, history/war/survival, story-driven leadership/fables, and practical leadership. I tend to drift with abstract or overly conceptual audiobooks. Recommend ONE for tonight and tell me why, including any narrator/listening-experience caveat you can verify.`;
+  navigator.clipboard?.writeText(prompt).then(()=>toast("Prompt copied for ChatGPT.")).catch(()=>fallbackCopy(prompt));
+}
+function fallbackCopy(text){const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("Prompt copied for ChatGPT.")}
+function renderSavedPreview(){
+  const box=document.getElementById("savedPreview");
+  if(!state.saved.length){box.innerHTML="";return}
+  const recent=state.saved.slice(-4).reverse();
+  box.innerHTML=`<div class="section-head"><div><div class="eyebrow">Saved for later</div><h3>${state.saved.length} on your radar</h3></div><button class="btn secondary small" id="copyPromptBtn">Copy current shortlist for ChatGPT</button></div>
+  <div class="panel">${recent.map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(x.title)}</b><small style="display:block;color:#aebcb6">${esc(x.author||"")}</small></span><a target="_blank" rel="noopener" href="${audibleUrl(x)}">Audible ↗</a></div>`).join("")}</div>`;
+  document.getElementById("copyPromptBtn")?.addEventListener("click",copyChatPrompt);
+}
+function addSaved(title){
+  const c=CANDIDATES.find(x=>norm(x.title)===norm(title));if(!c)return;
+  if(!state.saved.some(x=>norm(x.title)===norm(title)))state.saved.push({title:c.title,author:c.author,year:c.year});
+  saveState();toast("Saved for later.");renderSavedPreview();
+}
+function notTonight(title){state.notTonight[norm(title)]=Date.now();saveState();toast("Got it — I'll cool that one off for 3 weeks.");renderRecommendations(false)}
+function markListened(title){
+  if(!state.listened.some(x=>norm(x)===norm(title)))state.listened.push(title);
+  state.saved=state.saved.filter(x=>norm(x.title)!==norm(title));saveState();toast("Removed from future recommendations.");renderRecommendations(false)
+}
+
+function dnaSvg(compact=false){
+  const stats=themeStats(), keys=["P1","P2","P3","S1","S2","S3","E1","E2","E3"];
+  const W=compact?330:720,H=compact?205:360;
+  const pad={l:compact?28:52,r:compact?12:24,t:compact?12:22,b:compact?28:46};
+  const x0=1,x1=5,y0=3.4,y1=4.8;
+  const sx=v=>pad.l+(clamp(v,x0,x1)-x0)/(x1-x0)*(W-pad.l-pad.r);
+  const sy=v=>H-pad.b-(clamp(v,y0,y1)-y0)/(y1-y0)*(H-pad.t-pad.b);
+  const color=k=>k[0]==="P"?"#d5a34f":k[0]==="S"?"#58b5a8":"#75a7d4";
+  const maxCount=Math.max(...keys.map(k=>stats[k].count),1);
+  let g=`<svg class="dna-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Listening DNA bubble chart, average personal impact by average enjoyment">`;
+  g+=`<rect x="${pad.l}" y="${pad.t}" width="${W-pad.l-pad.r}" height="${H-pad.t-pad.b}" fill="#fbfcfb" stroke="#dce3e1"/>`;
+  [2,3,4].forEach(v=>g+=`<line x1="${sx(v)}" y1="${pad.t}" x2="${sx(v)}" y2="${H-pad.b}" stroke="#e5e9e8" stroke-width="1"/>`);
+  [3.5,4,4.5].forEach(v=>g+=`<line x1="${pad.l}" y1="${sy(v)}" x2="${W-pad.r}" y2="${sy(v)}" stroke="#e5e9e8" stroke-width="1"/>`);
+  g+=`<line x1="${sx(3)}" y1="${pad.t}" x2="${sx(3)}" y2="${H-pad.b}" stroke="#91a4aa" stroke-dasharray="4 4"/>`;
+  g+=`<line x1="${pad.l}" y1="${sy(4)}" x2="${W-pad.r}" y2="${sy(4)}" stroke="#91a4aa" stroke-dasharray="4 4"/>`;
+  keys.forEach(k=>{
+    const st=stats[k]; if(!st.rated||!Number.isFinite(st.avgEnjoy)||!Number.isFinite(st.avgImpact))return;
+    const r=(compact?5:7)+Math.sqrt(st.count/maxCount)*(compact?9:13),x=sx(st.avgImpact),y=sy(st.avgEnjoy);
+    g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${color(k)}" fill-opacity=".88" stroke="#ffffff" stroke-width="1.5"><title>${k} ${THEME[k][1]} · ${st.count} titles · ${st.avgEnjoy.toFixed(2)} enjoyment · ${st.avgImpact.toFixed(2)} impact</title></circle>`;
+    g+=`<text x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" text-anchor="middle" font-size="${compact?8:11}" font-weight="800" fill="#173642">${k}</text>`;
+  });
+  if(!compact){
+    [1,2,3,4,5].forEach(v=>g+=`<text x="${sx(v)}" y="${H-17}" text-anchor="middle" font-size="10" fill="#728188">${v}</text>`);
+    [3.5,4,4.5].forEach(v=>g+=`<text x="${pad.l-8}" y="${sy(v)+3}" text-anchor="end" font-size="10" fill="#728188">${v.toFixed(1)}</text>`);
+    g+=`<text x="${(pad.l+W-pad.r)/2}" y="${H-2}" text-anchor="middle" font-size="11" font-weight="700" fill="#556b73">Average personal impact</text>`;
+    g+=`<text transform="translate(12 ${(pad.t+H-pad.b)/2}) rotate(-90)" text-anchor="middle" font-size="11" font-weight="700" fill="#556b73">Average enjoyment</text>`;
+  }
+  g+=`</svg>`;
+  return g;
+}
+function renderDNA(){
+  const h=document.getElementById("heroDNA"),f=document.getElementById("fullDNA");
+  if(h)h.innerHTML=dnaSvg(true);
+  if(f)f.innerHTML=dnaSvg(false);
+}
+
+function renderStats(){
+  const all=allBooks(),rated=ratedBooks(),ae=avg(rated.map(b=>+b.enjoyment)),ai=avg(rated.map(b=>+b.impact));
+  document.getElementById("heroCount").textContent=all.length;document.getElementById("heroRated").textContent=rated.length;
+  const cells=[["Books",all.length],["Rated pairs",rated.length],["Avg enjoyment",ae?.toFixed(2)||"—"],["Avg impact",ai?.toFixed(2)||"—"]];
+  document.getElementById("libraryStats").innerHTML=cells.map(([a,b])=>`<div class="stat"><strong>${b}</strong><span>${a}</span></div>`).join("");
+  document.getElementById("tasteStats").innerHTML=cells.map(([a,b])=>`<div class="stat"><strong>${b}</strong><span>${a}</span></div>`).join("");
+}
+function renderLibrary(){
+  const q=norm(document.getElementById("libSearch").value),theme=document.getElementById("libTheme").value,sort=document.getElementById("libSort").value;
+  let rows=allBooks().filter(b=>(!q||norm(b.title+" "+b.author).includes(q))&&(!theme||b.code===theme));
+  if(sort==="enjoy")rows.sort((a,b)=>(+b.enjoyment||-1)-(+a.enjoyment||-1));
+  if(sort==="impact")rows.sort((a,b)=>(+b.impact||-1)-(+a.impact||-1));
+  if(sort==="title")rows.sort((a,b)=>String(a.title).localeCompare(String(b.title)));
+  if(sort==="recent")rows.sort((a,b)=>a._order-b._order);
+  document.getElementById("libraryList").innerHTML=rows.length?rows.map(b=>`<div class="librow">
+    <div class="libtitle"><b>${esc(b.title)}</b><small>${esc(b.author||"")}${b.local?" · phone update":""}</small></div>
+    <div class="libtheme"><span class="pill">${esc(b.code||"Other")}</span></div>
+    <div><span class="pill scorepill">${Number.isFinite(+b.enjoyment)?(+b.enjoyment).toFixed((+b.enjoyment)%1?2:0):"—"} joy</span></div>
+    <div><span class="pill scorepill impact">${Number.isFinite(+b.impact)?(+b.impact).toFixed((+b.impact)%1?2:0):"—"} impact</span></div>
+    <div class="libstatus"><span class="pill">${b.status==="listening"?"In progress":b.status==="saved"?"Want to try":"Finished"}</span></div>
+  </div>`).join(""):'<div class="empty">No books match those filters.</div>';
+}
+function addPhoneBook(){
+  const title=document.getElementById("newTitle").value.trim();if(!title)return toast("Add a title first.");
+  const b={title,author:document.getElementById("newAuthor").value.trim(),status:document.getElementById("newStatus").value,
+    enjoyment:document.getElementById("newEnjoy").value?+document.getElementById("newEnjoy").value:null,
+    impact:document.getElementById("newImpact").value?+document.getElementById("newImpact").value:null,
+    code:document.getElementById("newCode").value,subject:THEME[document.getElementById("newCode").value]?.[1]||"Other / outside themes",
+    added:new Date().toISOString()};
+  const i=state.phoneBooks.findIndex(x=>norm(x.title)===norm(title));if(i>=0)state.phoneBooks[i]=b;else state.phoneBooks.push(b);
+  saveState();["newTitle","newAuthor"].forEach(id=>document.getElementById(id).value="");renderStats();renderLibrary();renderTaste();renderDNA();toast("Saved on this phone.");
+}
+function exportUpdates(){
+  if(!state.phoneBooks.length)return toast("No phone updates to export yet.");
+  const head=["Title","Author","Status","Enjoyment","Impact","Primary code","Primary subject","Added"];
+  const csv=[head,...state.phoneBooks.map(b=>[b.title,b.author,b.status,b.enjoyment??"",b.impact??"",b.code,b.subject,b.added])]
+    .map(r=>r.map(x=>`"${String(x??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="Listening_Room_Phone_Updates.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);toast("Phone updates exported.");
+}
+function renderTaste(){
+  const stats=themeStats(), ordered=["P1","P2","P3","S1","S2","S3","E1","E2","E3"],max=Math.max(...ordered.map(k=>stats[k].count),1);
+  document.getElementById("themeGrid").innerHTML=ordered.map(k=>{const x=stats[k];return `<div class="theme-card"><div class="eyebrow" style="color:#9a6a46">${k} · ${THEME[k][0]}</div><h3 style="margin-top:5px">${THEME[k][1]}</h3><div class="theme-line"><i style="width:${x.count/max*100}%"></i></div><div class="theme-meta"><span>${x.count} titles · ${x.rated} rated</span><span>${x.avgEnjoy?.toFixed(2)||"—"} joy / ${x.avgImpact?.toFixed(2)||"—"} impact</span></div></div>`}).join("");
+  const rated=ratedBooks();
+  const highImpact=[...rated].sort((a,b)=>(+b.impact)-(+a.impact)||(+b.enjoyment)-(+a.enjoyment)).slice(0,7);
+  const highJoy=[...rated].sort((a,b)=>(+b.enjoyment)-(+a.enjoyment)||(+b.impact)-(+a.impact)).slice(0,7);
+  document.getElementById("highlightLists").innerHTML=`<div class="mini-list"><div class="eyebrow" style="color:#9a6a46">Highest impact</div><h3 style="margin-top:5px">Books that earned their keep</h3><ol>${highImpact.map(b=>`<li><b>${esc(b.title)}</b> <small>· ${b.impact} impact / ${b.enjoyment} joy</small></li>`).join("")}</ol></div>
+  <div class="mini-list"><div class="eyebrow" style="color:#9a6a46">Highest enjoyment</div><h3 style="margin-top:5px">Books that pulled you through</h3><ol>${highJoy.map(b=>`<li><b>${esc(b.title)}</b> <small>· ${b.enjoyment} joy / ${b.impact} impact</small></li>`).join("")}</ol></div>`;
+}
+function go(view){
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));
+  document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("on",b.dataset.go===view));
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(view==="library")renderLibrary();if(view==="taste")renderTaste();
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,a");if(!t)return;
+  if(t.dataset.go){e.preventDefault();return go(t.dataset.go)}
+  if(t.dataset.mood){document.querySelectorAll("[data-mood]").forEach(b=>b.classList.remove("on"));t.classList.add("on");choice.mood=t.dataset.mood;return}
+  if(t.dataset.attn){document.querySelectorAll("[data-attn]").forEach(b=>{b.classList.remove("on");if(b.dataset.attn!=="normal"){b.style.color="#20302e";b.style.borderColor="#cfc6b7"}});t.classList.add("on");t.style.color=t.dataset.attn==="normal"?"#162a28":"#162a28";choice.attn=t.dataset.attn;return}
+  if(t.dataset.save)return addSaved(t.dataset.save);
+  if(t.dataset.not)return notTonight(t.dataset.not);
+  if(t.dataset.listened)return markListened(t.dataset.listened);
+});
+document.addEventListener("click",e=>{
+  const back=e.target.closest("[data-room-top]");
+  if(back){window.scrollTo({top:0,behavior:"smooth"});return}
+});
+document.getElementById("findBtn").addEventListener("click",()=>renderRecommendations(false));
+document.getElementById("surpriseBtn").addEventListener("click",()=>renderRecommendations(true));
+document.getElementById("copyChatBtn").addEventListener("click",copyChatPrompt);
+document.getElementById("addListenBtn").addEventListener("click",addPhoneBook);
+document.getElementById("exportBtn").addEventListener("click",exportUpdates);
+["libSearch","libTheme","libSort"].forEach(id=>document.getElementById(id).addEventListener(id==="libSearch"?"input":"change",renderLibrary));
+document.getElementById("clearLib").addEventListener("click",()=>{document.getElementById("libSearch").value="";document.getElementById("libTheme").value="";document.getElementById("libSort").value="recent";renderLibrary()});
+
+renderStats();renderLibrary();renderTaste();renderDNA();renderRecommendations(false);renderSavedPreview();
+</script>
+</body>
+</html>
